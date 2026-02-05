@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Register — Task Manager</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root{ --bg:#fff; --card:#fff; --text:#222; --muted:#6c757d; }
+    .dark{ --bg:#0b1220; --card:#0f1724; --text:#e6eef6; --muted:#9aa4b2; }
+    body{ background:var(--bg); color:var(--text); }
+    .card{ background:var(--card) !important; }
+    .muted{ color:var(--muted); }
+  </style>
+</head>
+<body>
+  <nav class="navbar shadow-sm">
+    <div class="container">
+      <a class="navbar-brand" href="/">Task Manager</a>
+      <div>
+        <a th:href="@{/login}" class="btn btn-outline-primary btn-sm">Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="row justify-content-center mt-5">
+      <div class="col-md-6">
+        <div class="card shadow p-4">
+          <h3 class="text-center mb-3">Create an account</h3>
+
+          <form th:action="@{/register}" th:object="${user}" method="post">
+            <div class="mb-3">
+              <label class="form-label">Username</label>
+              <input type="text" th:field="*{username}" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+              <input id="pw" type="password" th:field="*{password}" class="form-control" required>
+              <div class="form-text">Use at least 8 characters.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Confirm Password</label>
+              <input id="confirmPw" type="password" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+              <div id="pwStrength" class="small muted"></div>
+            </div>
+
+            <button type="submit" id="registerBtn" class="btn btn-success w-100">Register</button>
+          </form>
+
+          <div class="text-center mt-3">
+            <small class="muted">Already have an account? <a th:href="@{/login}">Login</a></small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="text-center mt-4 muted">© Task Manager</footer>
+
+  <script>
+    // password confirm and simple strength indicator
+    const pw = document.getElementById('pw');
+    const confirmPw = document.getElementById('confirmPw');
+    const strength = document.getElementById('pwStrength');
+    const regBtn = document.getElementById('registerBtn');
+
+    function checkStrength(s){
+      let score = 0;
+      if(s.length >= 8) score++;
+      if(/[A-Z]/.test(s)) score++;
+      if(/[0-9]/.test(s)) score++;
+      if(/[^A-Za-z0-9]/.test(s)) score++;
+      return score;
+    }
+
+    pw.addEventListener('input', ()=>{
+      const sc = checkStrength(pw.value);
+      const labels = ['Very weak','Weak','Okay','Good','Strong'];
+      strength.textContent = 'Password: ' + (labels[sc] || 'Very weak');
+    });
+
+    confirmPw.addEventListener('input', ()=>{
+      if(confirmPw.value !== pw.value){
+        confirmPw.setCustomValidity("Passwords don't match");
+      } else confirmPw.setCustomValidity('');
+    });
+
+    // theme load
+    const saved = localStorage.getItem('tm_theme');
+    if(saved === 'dark') document.documentElement.classList.add('dark');
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

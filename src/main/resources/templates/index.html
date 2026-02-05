@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Welcome — Task Manager</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* Theme variables */
+    :root{
+      --bg: #ffffff;
+      --card: #ffffff;
+      --text: #222;
+      --muted: #6c757d;
+      --primary: #0d6efd;
+    }
+    .dark {
+      --bg: #0b1220;
+      --card: #0f1724;
+      --text: #e6eef6;
+      --muted: #9aa4b2;
+      --primary: #4f9dff;
+    }
+    body{ background: var(--bg); color: var(--text); }
+    .card, .navbar, footer{ background: var(--card) !important; }
+    .muted { color: var(--muted); }
+
+    /* Animated toggle (Option B) */
+    .theme-toggle {
+      --w: 52px;
+      --h: 28px;
+      width: var(--w);
+      height: var(--h);
+      background: linear-gradient(90deg,#ffd54d 0%, #ffca28 50%, #fff 100%);
+      border-radius: 999px;
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,.15);
+      transition: background .35s ease;
+    }
+    .theme-toggle .knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc(var(--h) - 6px);
+      height: calc(var(--h) - 6px);
+      background: #fff;
+      border-radius: 50%;
+      transition: transform .35s cubic-bezier(.2,.9,.2,1), left .35s;
+      display:flex;align-items:center;justify-content:center;
+      font-size:12px;
+    }
+    .dark .theme-toggle{
+      background: linear-gradient(90deg,#273449 0%, #10202f 100%);
+    }
+    .dark .theme-toggle .knob{
+      transform: translateX(24px);
+    }
+
+    /* Hero image small */
+    .hero-img { width: 90px; height: 90px; }
+
+    /* footer */
+    footer { padding: 1.2rem 0; font-size: .9rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg shadow-sm">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+        <img src="/images/task-management.png" alt="logo" style="width:36px;height:36px;">
+        <strong>Task Manager</strong>
+      </a>
+
+      <div class="d-flex align-items-center gap-2 ms-auto">
+        <a th:href="@{/login}" class="btn btn-outline-primary btn-sm">Login</a>
+        <a th:href="@{/register}" class="btn btn-primary btn-sm">Register</a>
+
+        <!-- Theme toggle -->
+        <div id="themeToggle" class="theme-toggle ms-3" title="Toggle theme" role="button" aria-label="Toggle theme">
+          <div class="knob" id="toggleKnob">☀️</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="py-5">
+    <div class="container text-center">
+      <img src="/images/task-management.png" alt="Task" class="img-fluid hero-img rounded shadow mb-3">
+      <h1 class="display-5 mb-2">Welcome to Task Manager</h1>
+      <p class="lead muted mb-4">Organize your life, stay productive, and never miss a deadline.</p>
+
+      <div class="d-flex justify-content-center gap-3">
+        <a th:href="@{/login}" class="btn btn-lg btn-primary">Get Started</a>
+        <a th:href="@{/register}" class="btn btn-lg btn-outline-primary">Create Account</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="py-4">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-3">
+          <div class="card p-3 h-100 shadow-sm">
+            <h5>Create Tasks</h5>
+            <p class="muted mb-0">Quickly add items with priorities & due dates.</p>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card p-3 h-100 shadow-sm">
+            <h5>Track Progress</h5>
+            <p class="muted mb-0">Get a clear view of what needs attention.</p>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card p-3 h-100 shadow-sm">
+            <h5>Filters & Search</h5>
+            <p class="muted mb-0">Find tasks instantly with live filtering.</p>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card p-3 h-100 shadow-sm">
+            <h5>Secure</h5>
+            <p class="muted mb-0">Accounts and actions are protected.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center">
+    <div class="container">
+      Your schedule, simplified. &nbsp; • &nbsp; SSPU Capgemini
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // Theme toggle logic (Option B)
+    const themeToggle = document.getElementById('themeToggle');
+    const body = document.body;
+    const knob = document.getElementById('toggleKnob');
+
+    function applyTheme(isDark){
+      if(isDark){
+        document.documentElement.classList.add('dark');
+        knob.textContent = '🌙';
+      } else {
+        document.documentElement.classList.remove('dark');
+        knob.textContent = '☀️';
+      }
+    }
+
+    // Load saved preference
+    const saved = localStorage.getItem('tm_theme');
+    if(saved !== null) {
+      applyTheme(saved === 'dark');
+    } else {
+      // default light
+      applyTheme(false);
+    }
+
+    themeToggle.addEventListener('click', ()=>{
+      const isDark = document.documentElement.classList.toggle('dark');
+      applyTheme(isDark);
+      localStorage.setItem('tm_theme', isDark ? 'dark' : 'light');
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
